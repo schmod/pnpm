@@ -23,6 +23,8 @@ If you want to tolerate some vulnerabilities as they don't affect your project, 
 
 The command exits with code `1` when an advisory at or above the [audit level](#--audit-level-severity) remains after ignored advisories are removed. This also applies to `--ignore` and `--ignore-unfixable`, which save the IDs first.
 
+Inside a workspace, `--filter` and `--filter-prod` narrow the audit to the selected projects. Path and graph selectors such as `./packages/app` or `{packages/app}...` also work from `pnpm-lock.yaml` alone when `package.json` manifests are absent from disk.
+
 [overrides]: ../settings/dependency-resolution.md#overrides
 [`audit.ignore`]: #auditignore
 

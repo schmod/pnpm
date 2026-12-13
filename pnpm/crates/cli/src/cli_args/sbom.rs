@@ -297,8 +297,7 @@ impl SbomArgs {
         let lockfile = state.lockfile.get().wrap_err("load the lockfile")?;
         let all_importer_ids = sorted_importer_ids(lockfile);
         let all_count = all_importer_ids.len();
-        let Some(importer_ids) = select_importer_ids(&state, all_importer_ids, lockfile.is_some())?
-        else {
+        let Some(importer_ids) = select_importer_ids(&state, all_importer_ids, lockfile)? else {
             return Ok(());
         };
         let installed = match dedicated_layouts {

@@ -22,6 +22,10 @@ pub use importer_selection::{
     selected_workspace_importer_ids,
     selectors_narrow_the_run,
 };
+pub(crate) use lockfile_importers::{
+    SelectedLockfileImporters,
+    select_lockfile_importer_dirs,
+};
 pub use selected_dirs::SelectedProjectDirs;
 pub use summary::{
     ExecutionStatus,
@@ -36,6 +40,7 @@ mod execution_args;
 mod filter_graphs;
 mod importer_selection;
 mod linked_dependencies;
+mod lockfile_importers;
 mod selected_dirs;
 mod selection_order;
 mod unmatched;

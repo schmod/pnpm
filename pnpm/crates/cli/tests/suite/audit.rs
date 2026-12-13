@@ -684,6 +684,28 @@ fn audit_filter_audits_only_the_selected_projects() {
 }
 
 #[test]
+fn audit_filter_without_manifests_resolves_path_selector() {
+    let CommandTempCwd { pacquet, workspace, root: _root, .. } = CommandTempCwd::init();
+    let mut registry = mockito::Server::new();
+    let mock = audit_mock(&mut registry, "{}")
+        .match_body(Matcher::Json(serde_json::json!({ "minimist": ["1.2.0"] })))
+        .create();
+    write_two_project_audit_workspace(&workspace, &registry.url());
+    fs::remove_file(workspace.join("package.json")).expect("remove root package.json");
+    fs::remove_dir_all(workspace.join("packages")).expect("remove packages dir");
+
+    let output = pacquet
+        .with_arg("audit")
+        .with_arg("--filter")
+        .with_arg("./packages/project-b")
+        .output()
+        .expect("run pacquet audit");
+
+    assert_success(&output);
+    mock.assert();
+}
+
+#[test]
 fn audit_filter_matching_no_project_skips_the_audit() {
     let CommandTempCwd { pacquet, workspace, root: _root, .. } = CommandTempCwd::init();
     let mut registry = mockito::Server::new();

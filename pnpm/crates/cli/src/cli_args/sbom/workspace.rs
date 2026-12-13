@@ -338,13 +338,17 @@ pub(super) fn sorted_importer_ids(lockfile: Option<&Lockfile>) -> Vec<String> {
 pub(super) fn select_importer_ids(
     state: &State,
     all_importer_ids: Vec<String>,
-    has_lockfile: bool,
+    lockfile: Option<&Lockfile>,
 ) -> miette::Result<Option<Vec<String>>> {
     if !selectors_narrow_the_run(state.config) {
         return Ok(Some(all_importer_ids));
     }
-    let selected =
-        selected_workspace_importer_ids(state.config, state.project_dir(), state.lockfile_dir())?;
+    let selected = selected_workspace_importer_ids(
+        state.config,
+        state.project_dir(),
+        state.lockfile_dir(),
+        lockfile,
+    )?;
     if selected.is_empty() {
         print_no_projects_matched(state.config, state.project_dir());
         return Ok(None);
@@ -356,8 +360,11 @@ pub(super) fn select_importer_ids(
     // under-reports the selection's dependencies, so the run fails
     // instead. No lockfile at all is a different failure, left to
     // `collect_components` so it keeps its own error.
-    let missing =
-        if has_lockfile { missing_importers(&selected, &all_importer_ids) } else { Vec::new() };
+    let missing = if lockfile.is_some() {
+        missing_importers(&selected, &all_importer_ids)
+    } else {
+        Vec::new()
+    };
     if !missing.is_empty() {
         return Err(missing_importers_error(&missing, "selected"));
     }

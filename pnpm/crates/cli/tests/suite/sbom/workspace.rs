@@ -832,6 +832,36 @@ fn sbom_filter_prod_follows_production_deps_only() {
     assert_eq!(split_root_names(&String::from_utf8_lossy(&output.stdout)), ["app"]);
 }
 
+/// Without `package.json` manifests on disk, path and graph selectors resolve
+/// against `pnpm-lock.yaml`'s importers and workspace links: `--filter`
+/// follows dev links (`app -> dev-lib`) while `--filter-prod` skips them.
+#[test]
+fn sbom_filter_without_manifests_resolves_path_and_prod_graph_selectors() {
+    let tmp = copy_fixture("workspace-sbom-filter-prod");
+    fs::remove_file(tmp.path().join("package.json")).expect("remove root package.json");
+    fs::remove_dir_all(tmp.path().join("app")).expect("remove app dir");
+    fs::remove_dir_all(tmp.path().join("dev-lib")).expect("remove dev-lib dir");
+
+    fn component_names(sbom: &serde_json::Value) -> Vec<&str> {
+        sbom["components"]
+            .as_array()
+            .expect("components array")
+            .iter()
+            .filter_map(|component| component["name"].as_str())
+            .collect()
+    }
+
+    let full_sbom = run_sbom_json(tmp.path(), "cyclonedx", &["--filter", "{app}..."]);
+    let full_names = component_names(&full_sbom);
+    assert!(full_names.contains(&"is-positive"), "components: {full_names:?}");
+    assert!(full_names.contains(&"is-negative"), "components: {full_names:?}");
+
+    let prod_sbom = run_sbom_json(tmp.path(), "cyclonedx", &["--filter-prod", "{app}..."]);
+    let prod_names = component_names(&prod_sbom);
+    assert!(prod_names.contains(&"is-positive"), "components: {prod_names:?}");
+    assert!(!prod_names.contains(&"is-negative"), "components: {prod_names:?}");
+}
+
 /// Selectors that match no workspace project skip the command entirely:
 /// pnpm prints the notice and writes no SBOM, exiting zero.
 #[test]

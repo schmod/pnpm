@@ -26,7 +26,7 @@ pnpm sbom --sbom-format cyclonedx --split
 pnpm sbom --sbom-format cyclonedx --exclude-peers
 ```
 
-Inside a workspace, `pnpm sbom` supports filtering. When a single workspace package is selected, the root component in the SBOM uses that package's metadata.
+Inside a workspace, `pnpm sbom` supports filtering. When a single workspace package is selected, the root component in the SBOM uses that package's metadata. Path and graph selectors such as `./packages/app` or `{packages/app}...` also work from `pnpm-lock.yaml` alone when `package.json` manifests are absent from disk.
 
 Dependencies of explicitly selected projects belong to the report root. Dependencies
 of workspace projects reached only through links belong to those projects' components.

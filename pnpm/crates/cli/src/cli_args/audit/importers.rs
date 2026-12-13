@@ -38,8 +38,12 @@ fn select_audited_importers<'lockfile>(
         lockfile.verify_importer_snapshot_links()?;
         return Ok(Some(Cow::Borrowed(lockfile)));
     }
-    let selected =
-        selected_workspace_importer_ids(state.config, state.project_dir(), state.lockfile_dir())?;
+    let selected = selected_workspace_importer_ids(
+        state.config,
+        state.project_dir(),
+        state.lockfile_dir(),
+        Some(lockfile),
+    )?;
     if selected.is_empty() {
         print_no_projects_matched(state.config, state.project_dir());
         return Ok(None);
